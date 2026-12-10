@@ -141,7 +141,9 @@ Each milestone appends ≤ 15 lines: what was built, deviations from the TDD, go
   question; `useSources` maps fetch errors to `'missing'` — split out an error state before "Deleted item". Gotchas: write scripts
   with the Write tool (Bash heredocs mangle backslashes); the Firestore emulator supports findNearest. Advisor plan by the session (Opus).
 
-## M8 — Recall: follow-ups & honesty (2026-12-10) — deployed; owner check pending
+## M8 — Recall: follow-ups & honesty (2026-12-10) — owner check passed (4/4)
+
+- Owner check: all four passed on iPhone; then hit the Gemini free-tier daily cap (Google's limit, resets daily — not a Mimmo bug).
 
 - Built: `recall/history.ts` (read before the new question is saved: answered pairs only, failed answers + their question skipped,
   last 6, previous question, previous sources = last answer's sources or its closest when `none`); retrieval text = question +
