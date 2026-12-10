@@ -140,3 +140,20 @@ Each milestone appends ≤ 15 lines: what was built, deviations from the TDD, go
 - **For M8:** composer + last 6 messages (skip `failed`) in `recallRequest` turns; `waitingForQuestion` handles only a chat's first
   question; `useSources` maps fetch errors to `'missing'` — split out an error state before "Deleted item". Gotchas: write scripts
   with the Write tool (Bash heredocs mangle backslashes); the Firestore emulator supports findNearest. Advisor plan by the session (Opus).
+
+## M8 — Recall: follow-ups & honesty (2026-12-10) — deployed; owner check pending
+
+- Built: `recall/history.ts` (read before the new question is saved: answered pairs only, failed answers + their question skipped,
+  last 6, previous question, previous sources = last answer's sources or its closest when `none`); retrieval text = question +
+  previous question (new one first: its words win the 30-term cap); previous sources appended after the fused top 20; earlier
+  answers sent as model turns **in the output format**, ids re-mapped to today's S-refs (shows "the second note" its order); prompt
+  rule 8. Web: `ChatComposer` (pinned, waits until the previous answer is saved), `ClosestSources`, `SourceCards` (`GoneCard`:
+  "Deleted item" vs "Couldn't load this source"), `useOpenAtEnd`. 219 unit + 96 emulator tests. Live smoke (3 calls) passed:
+  `node functions/scripts/run-smoke.mjs recall naples|second|none`.
+- Deviations: assistant messages store `replyTo` (user message id; TDD §5.5 addition) so overlapping calls (Q1,Q2,A1,A2 after a
+  dropped iOS stream) pair correctly; older messages fall back to adjacency. Follow-ups add ≤ 10 previous sources (≤ 30 candidates,
+  TDD says 20). Closest section dimmed by tone (flat cards, `--text-2` titles), not the mock's 0.72 opacity (contrast rule wins).
+  Pending answers carry `after` (messages already in the chat) + `stale` (190 s after the call ends, composer stops waiting).
+- Gotchas: scroll with `window.scrollTo(scrollHeight)`, not `scrollIntoView` (the end hides behind the composer). The Functions
+  emulator serves the build made at `npm run emulators` start — rebuild/restart to test server changes in the local app.
+  Advisor plan by the session (Opus); review by an Opus subagent (fixed: overlapping calls, 40-candidate cap, empty sources lines).
