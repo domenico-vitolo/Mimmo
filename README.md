@@ -1,6 +1,6 @@
 # Mimmo
 
-**AI-powered Personal Knowledge Management System. Save anything, then find it again by simply asking.**
+**AI-powered Personal Knowledge Management System. Save anything, then find it again by simply asking**
 
 ![Mimmo](docs/presentation/01-title.png)
 
