@@ -1,0 +1,72 @@
+/* Edit and delete sheets (MASTER §3.5). */
+.item-field {
+  display: block;
+  margin-top: var(--sp-4);
+}
+
+.item-field-label {
+  display: block;
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.item-input {
+  display: block;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 10px var(--sp-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-row);
+  outline: 0;
+}
+
+.item-input:focus {
+  border-color: var(--accent);
+}
+
+.item-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.item-textarea {
+  min-height: 140px;
+  max-height: 40dvh;
+  resize: vertical;
+  line-height: var(--lh-body);
+}
+
+.item-sheet-text,
+.item-sheet-hint {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-meta);
+  color: var(--text-2);
+}
+
+.item-sheet-hint {
+  margin-top: var(--sp-3);
+}
+
+.item-sheet-error {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-meta);
+  color: var(--text);
+}
+
+.item-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+.item-danger-btn {
+  color: var(--danger);
+}
+
+.item-danger-btn:disabled {
+  opacity: 0.6;
+}

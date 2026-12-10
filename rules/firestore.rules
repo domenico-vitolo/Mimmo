@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Mimmo Firestore rules (TDD §12). Template: scripts/build-rules.mjs replaces
+// __OWNER_UID__ and writes the deployable /firestore.rules.
+// The owner may read their data; nobody may write from the client — all
+// writes go through Cloud Functions (Admin SDK bypasses these rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == '__OWNER_UID__';
+    }
+
+    match /items/{itemId} {
+      allow read: if isOwner();
+      allow write: if false;
+
+      match /content/{docId} {
+        allow read: if isOwner();
+        allow write: if false;
+      }
+    }
+
+    match /topics/{topicId} {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+
+    match /chats/{chatId} {
+      allow read: if isOwner();
+      allow write: if false;
+
+      match /messages/{messageId} {
+        allow read: if isOwner();
+        allow write: if false;
+      }
+    }
+
+    // itemIndex, dedupe, tidyLog and anything else: server-only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

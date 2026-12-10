@@ -1,0 +1,27 @@
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6);
+  background: var(--scrim);
+  pointer-events: none;
+}
+
+.drop-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-8) var(--sp-12);
+  background: var(--surface);
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-card);
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.drop-card .icon {
+  color: var(--accent);
+}

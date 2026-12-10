@@ -1,0 +1,106 @@
+.home-heading {
+  margin: 20px 0;
+}
+
+.home-section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 36px 0 10px;
+}
+
+.home-view-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-size: var(--fs-meta);
+}
+
+.capture-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: var(--sp-3);
+  padding: 18px var(--sp-4);
+  text-align: left;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-card);
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast);
+}
+
+.capture-card:hover {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.capture-card-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.capture-card-title {
+  display: block;
+  font-weight: 600;
+}
+
+.capture-card-text {
+  display: block;
+  font-size: var(--fs-meta);
+  color: var(--text-2);
+}
+
+/* Ask bar — phone: pinned just above the tab bar, on the keyboard when it is open (MASTER §3.1) */
+.home-page {
+  padding-bottom: 88px;
+}
+
+.home-ask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(calc(var(--tabbar-h) + env(safe-area-inset-bottom)), var(--kb-inset, 0px));
+  z-index: 10;
+  padding: var(--sp-6) 20px 10px;
+  background: linear-gradient(transparent, var(--bg) 40%);
+}
+
+.home-ask .ask {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.home-ask-error {
+  max-width: 720px;
+  margin: 6px auto 0;
+  font-size: var(--fs-meta);
+  color: var(--danger);
+}
+
+@media (min-width: 1024px) {
+  .home-page {
+    padding-bottom: 0;
+  }
+
+  .home-ask {
+    position: static;
+    padding: 0;
+    background: none;
+  }
+
+  .home-wordmark {
+    display: none;
+  }
+
+  .home-heading {
+    margin-top: 0;
+  }
+}

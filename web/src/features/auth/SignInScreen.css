@@ -1,0 +1,25 @@
+.signin {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: env(safe-area-inset-top) var(--sp-6) env(safe-area-inset-bottom);
+  text-align: center;
+}
+
+.signin-tagline {
+  font-size: var(--fs-meta);
+  color: var(--text-2);
+}
+
+.signin-button {
+  margin-top: 28px;
+}
+
+.signin-notice {
+  min-height: calc(var(--fs-body) * var(--lh-body));
+  margin-top: var(--sp-4);
+  color: var(--text);
+}

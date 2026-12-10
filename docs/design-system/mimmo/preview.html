@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mimmo — design preview</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0A0A0B;--surface:#161618;--surface-2:#1F1F22;--border:#2A2A2E;
+  --text:#F5F5F7;--text-2:#A1A1A6;--text-3:#8E8E93;
+  --accent:#0A84FF;--accent-soft:rgba(10,132,255,.14);
+  --success:#30D158;--warning:#FFD60A;--warning-soft:rgba(255,214,10,.12);--danger:#FF453A;
+  --on-accent:#FFFFFF;--surface-3:#2C2C2E;--border-strong:#3A3A3C;--handle:#48484A;--bar:rgba(22,22,24,.92);--scrim:rgba(0,0,0,.6);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;
+  --fs-topic:22px;--r-row:12px;--r-card:16px;--r-pill:999px;--touch:44px;
+  --dur-fast:150ms;--dur:250ms;--ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-reduced-motion:reduce){:root{--dur-fast:0ms;--dur:0ms}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+a.row,a.card,a.scard,a.chip,a.btn.ghost{color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.sm{width:18px;height:18px}
+
+/* Shell */
+.app{min-height:100dvh;display:flex}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;
+  background:var(--bar);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav .brand{display:none}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:var(--touch);
+  padding:4px 8px;color:var(--text-3);font-size:11px;font-weight:500;border-radius:10px;transition:color var(--dur-fast)}
+.nav a[aria-current="page"]{color:var(--text)}
+main{flex:1;min-width:0;padding:calc(16px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom))}
+.page{display:none;max-width:720px;margin:0 auto;animation:in var(--dur) var(--ease)}
+.page.on{display:block}
+@keyframes in{from{opacity:0}to{opacity:1}} /* opacity only: a transform would break the pinned ask bar/composer */
+
+@media (min-width:1024px){
+  .nav{top:0;right:auto;width:232px;flex-direction:column;justify-content:flex-start;gap:4px;
+    border-top:0;border-right:1px solid var(--border);padding:28px 12px;background:var(--bg)}
+  .nav .brand{display:block;padding:0 12px 20px}
+  .nav a{flex-direction:row;gap:12px;font-size:15px;min-width:0;padding:10px 12px;color:var(--text-2)}
+  .nav a[aria-current="page"]{background:var(--surface);color:var(--text)}  main{margin-left:232px;padding:48px 40px}
+  .page.wide{max-width:960px}
+  #p-home > .wordmark{display:none}
+}
+
+/* Typography */
+.wordmark{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.wordmark span{color:var(--accent)}
+.nav .wordmark{font-size:26px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+h2{font-size:20px;font-weight:600}
+.meta{font-size:15px;color:var(--text-2)}
+.hint{font-size:13px;color:var(--text-3)}
+.lbl{font-size:13px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em}
+
+/* Home */
+.hero{margin:20px 0 20px}
+.hero p{color:var(--text-2);margin-top:4px}
+.ask{position:relative;display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-card);padding:6px 6px 6px 18px;transition:border-color var(--dur-fast)}
+.ask:focus-within{border-color:var(--accent)}
+.ask input{flex:1;background:none;border:0;outline:0;min-height:48px;font-size:17px}
+.ask input::placeholder{color:var(--text-3)}
+.send{width:var(--touch);height:var(--touch);border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);
+  display:grid;place-items:center;transition:transform var(--dur-fast)}
+.send:active{transform:scale(.94)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:7px 14px;border-radius:var(--r-pill);background:var(--surface);
+  border:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;transition:background var(--dur-fast)}
+.chip:hover{background:var(--surface-2)}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+/* Home ask bar — phone: pinned at the bottom above the tab bar */
+.home-ask{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:10;
+  padding:24px 20px 10px;background:linear-gradient(transparent,var(--bg) 40%)}
+#p-home{padding-bottom:100px}
+@media (min-width:1024px){
+  /* Desktop: ask bar sits inline under the heading */
+  .home-ask{position:static;padding:0;background:none}
+  #p-home{padding-bottom:0}
+}
+.page:not(.on) .home-ask{display:none}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:36px 0 10px}
+.sec a{font-size:15px;min-height:var(--touch);display:inline-flex;align-items:center}
+
+/* Rows */
+.list{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;min-height:64px;
+  transition:background var(--dur-fast)}
+.row+.row{border-top:1px solid var(--border)}
+.row:hover,.row:active{background:var(--surface-2)}
+.ico{width:40px;height:40px;border-radius:10px;background:var(--surface-2);color:var(--text-2);display:grid;place-items:center;flex:none}
+.row .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .body{flex:1;min-width:0}
+.row .chev{color:var(--text-3)}
+/* mock-only: stands in for a real photo thumbnail, not a UI colour */
+.thumb{width:40px;height:40px;border-radius:10px;flex:none;background:linear-gradient(135deg,#3a2f25,#6b5640)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;padding:2px 8px;border-radius:var(--r-pill)}
+.badge.warn{color:var(--warning);background:var(--warning-soft)}
+.badge.proc{color:var(--text-2);background:var(--surface-2)}
+.spin{width:12px;height:12px;border:2px solid var(--text-3);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:13px;color:var(--text-2);background:var(--surface-2);padding:2px 8px;border-radius:6px}
+
+/* Capture card */
+.capture{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:12px;padding:18px 16px;
+  border:1px dashed var(--border-strong);border-radius:var(--r-card);transition:background var(--dur-fast),border-color var(--dur-fast)}
+.capture:hover{background:var(--surface);border-color:var(--accent)}
+.capture .ico{background:var(--accent-soft);color:var(--accent)}
+
+/* Library */
+.lib-head{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--touch);padding:0 16px;
+  border-radius:var(--r-pill);font-size:15px;font-weight:600;transition:background var(--dur-fast),transform var(--dur-fast)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surface);border:1px solid var(--border)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.danger{color:var(--danger)}
+.grid{display:grid;gap:12px;margin-top:16px}
+@media (min-width:768px){.grid{grid-template-columns:1fr 1fr}}
+.card{display:flex;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);
+  padding:14px;transition:background var(--dur-fast)}
+.card:hover{background:var(--surface-2)}
+.card .t{font-weight:500}
+.card .body{min-width:0;flex:1}
+
+/* Library grouped by topic */
+.topic{margin-top:32px;background:none;border:0;border-radius:0;padding:0}
+.topic>summary{min-height:var(--touch);display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;margin-bottom:10px}
+.topic>summary::-webkit-details-marker{display:none}
+.topic>summary h2{font-size:var(--fs-topic);font-weight:700}
+.topic>summary .count{font-size:13px;color:var(--text-3);font-weight:500}
+.topic>summary svg{margin-left:auto;color:var(--text-3);transition:transform var(--dur-fast);transform:rotate(90deg)}
+.topic:not([open])>summary svg{transform:none}
+.sub{margin-top:20px}
+.sub h3{font-size:15px;font-weight:600;margin:0 0 8px 4px;display:flex;align-items:baseline;gap:6px}
+.sub h3 .parent{color:var(--text-3);font-weight:500}
+.sub h3 .count{font-size:13px;color:var(--text-3);font-weight:500;margin-left:auto;padding-right:4px}
+.row .badge{margin-top:4px}
+
+/* Item detail */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:-4px -10px 12px}
+.iconbtn{width:var(--touch);height:var(--touch);display:grid;place-items:center;border-radius:var(--r-pill);color:var(--text-2)}
+.iconbtn:hover{background:var(--surface)}
+.banner{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-card);background:var(--warning-soft);color:var(--warning);margin:20px 0}
+.banner p{color:var(--text)}
+.block{margin-top:28px}
+.block .lbl{margin-bottom:10px}
+.prose{color:var(--text);font-size:17px;line-height:1.6}
+.ent{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
+.ent+.ent{border-top:1px solid var(--border)}
+.ent svg{color:var(--text-2);margin-top:2px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:0 16px}
+summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open] summary svg{transform:rotate(90deg)}
+summary svg{transition:transform var(--dur-fast);color:var(--text-3)}
+details .prose{padding-bottom:16px;color:var(--text-2);font-size:15px}
+textarea.box{width:100%;min-height:120px;resize:vertical;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-row);
+  padding:14px 16px;outline:0;line-height:1.5}
+textarea.box:focus{border-color:var(--accent)}
+textarea.box::placeholder{color:var(--text-3)}
+
+/* Recall */
+.chatlist .row .t{white-space:normal}
+.chat{display:flex;flex-direction:column;gap:22px;padding-bottom:90px}
+.u{align-self:flex-end;max-width:80%;background:var(--surface-2);padding:10px 16px;border-radius:20px 20px 6px 20px}
+.a{line-height:1.6}
+.a strong{font-weight:600}
+.src{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.quote{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r-row);padding:12px 16px}
+.quote .meta{font-size:13px;margin-bottom:4px}
+.scard{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-row);
+  padding:10px 12px;text-align:left;width:100%;transition:background var(--dur-fast)}
+.scard:hover{background:var(--surface-2)}
+.scard .body{flex:1;min-width:0}
+.scard .t{font-weight:500;font-size:15px}
+.scard .ico{width:36px;height:36px}
+.closest{opacity:.72;margin-top:14px}
+.closest .hint{margin-bottom:8px}
+.typing{display:flex;gap:5px;padding:6px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--text-3);animation:b 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.composer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));padding:10px 20px;
+  background:linear-gradient(transparent,var(--bg) 30%);z-index:10}
+.composer .ask{max-width:720px;margin:0 auto}
+@media (min-width:1024px){.composer{left:232px;bottom:0;padding:16px 40px 24px}}
+
+/* Sheet + toast */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:30;opacity:0;pointer-events:none;transition:opacity var(--dur)}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--surface-2);border-radius:20px 20px 0 0;
+  padding:10px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform var(--dur) var(--ease)}
+.sheet.on{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--handle);margin:0 auto 14px}
+.sheet h2{margin-bottom:12px}
+.sheet textarea.box{background:var(--bg)}
+.sheet .actions{display:flex;justify-content:space-between;margin-top:12px}
+.err{color:var(--danger);font-size:15px;margin-top:8px;display:none;align-items:center;gap:6px}
+@media (min-width:1024px){
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:560px;border-radius:20px;transform:translate(-50%,-46%);opacity:0;pointer-events:none;
+    transition:opacity var(--dur),transform var(--dur) var(--ease)}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .grab{display:none}
+}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:40;
+  display:flex;align-items:center;gap:10px;background:var(--surface-3);border:1px solid var(--border-strong);padding:10px 16px;border-radius:var(--r-pill);
+  font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:opacity var(--dur),transform var(--dur) var(--ease);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast .ok{color:var(--success)}
+@media (min-width:1024px){.toast{left:calc(50% + 116px);bottom:32px}}
+
+/* Preview-only helper bar */
+.demo{display:flex;gap:8px;flex-wrap:wrap;margin:40px 0 0;padding-top:16px;border-top:1px dashed var(--border)}
+.demo .hint{width:100%}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" aria-label="Main">
+    <div class="brand wordmark">mimmo<span>.</span></div>
+    <a href="#home" data-tab="home"><svg class="i" data-i="home"></svg>Home</a>
+    <a href="#library" data-tab="library"><svg class="i" data-i="library"></svg>Library</a>
+    <a href="#recall" data-tab="recall"><svg class="i" data-i="chat"></svg>Chats</a>
+  </nav>
+
+  <main>
+    <!-- HOME -->
+    <section class="page" id="p-home" data-tab="home">
+      <div class="wordmark">mimmo<span>.</span></div>
+      <div class="hero">
+        <h1>What's on your mind?</h1>
+      </div>
+      <!-- Ask bar: pinned above the tab bar on phone (thumb reach), inline under the heading on desktop -->
+      <div class="home-ask">
+        <form class="ask" data-ask>
+          <input aria-label="Ask Mimmo" placeholder="Ask your second brain anything..." autocomplete="off">
+          <button class="send" aria-label="Ask"><svg class="i" data-i="up"></svg></button>
+        </form>
+      </div>
+
+      <div class="sec"><h2>Recently saved</h2><a href="#library">View all →</a></div>
+      <div class="list">
+        <a class="row" href="#item"><span class="ico"><svg class="i" data-i="reel"></svg></span>
+          <span class="body"><div class="t">Pastry shops in Vienna</div><div class="meta">Instagram reel · Today</div></span>
+          <svg class="i sm chev" data-i="right"></svg></a>
+        <a class="row" href="#note"><span class="ico"><svg class="i" data-i="note"></svg></span>
+          <span class="body"><div class="t">Thoughts about religion</div><div class="meta">Note · Yesterday</div></span>
+          <svg class="i sm chev" data-i="right"></svg></a>
+        <a class="row" href="#library"><span class="ico"><svg class="i" data-i="pdf"></svg></span>
+          <span class="body"><div class="t">Zero-sum thinking</div><div class="meta">Scientific paper · Yesterday</div></span>
+          <svg class="i sm chev" data-i="right"></svg></a>
+      </div>
+
+      <button class="capture" data-open-sheet>
+        <span class="ico"><svg class="i" data-i="plus"></svg></span>
+        <span><div style="font-weight:600">Capture something</div><div class="meta">Write a note, paste a link or upload a file.</div></span>
+      </button>
+
+      <div class="demo">
+        <div class="hint">Preview only — try other screens and states:</div>
+        <a class="chip" href="#needs">Item: needs content</a>
+        <a class="chip" href="#nomatch">Chat: no match</a>
+        <button class="chip" data-toast="dup">Toast: duplicate</button>
+        <a class="chip" href="#signin">Sign-in</a>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="page wide" id="p-library" data-tab="library">
+      <div class="lib-head"><h1>Library</h1></div>
+      <div class="chips" style="margin-top:16px" data-filter>
+        <button class="chip" aria-pressed="true" data-f="all">All</button><button class="chip" data-f="note">Notes</button><button class="chip" data-f="reel">Reels</button>
+        <button class="chip" data-f="tiktok">TikToks</button><button class="chip" data-f="yt">YouTube</button><button class="chip" data-f="pdf">PDFs</button>
+        <button class="chip" data-f="img">Photos</button><button class="chip" data-f="link">Links</button>
+      </div>
+      <div id="topics"></div>
+      <p class="hint" id="lib-empty" hidden style="margin-top:32px;text-align:center">Nothing of this type yet.</p>
+    </section>
+
+    <!-- ITEM: REEL -->
+    <section class="page" id="p-item" data-tab="library">
+      <div class="topbar"><a class="iconbtn" href="#library" aria-label="Back"><svg class="i" data-i="left"></svg></a>
+        <button class="iconbtn" aria-label="More actions"><svg class="i" data-i="more"></svg></button></div>
+      <div style="display:flex;gap:8px;align-items:center;color:var(--text-2)"><svg class="i sm" data-i="reel"></svg><span class="meta">Instagram reel · Today · German</span></div>
+      <h1 style="margin-top:6px">Pastry shops in Vienna</h1>
+      <div class="tags"><span class="tag">Pastry shops › Vienna</span><span class="tag">Travel › Vienna</span></div>
+      <div class="block"><div class="lbl">Summary</div>
+        <p class="prose">A walk through three Viennese Konditoreien worth visiting, with their signature cakes and what to order.</p></div>
+      <div class="block"><div class="lbl">Places</div>
+        <div class="list" style="padding:0 16px">
+          <div class="ent"><svg class="i sm" data-i="pin"></svg><div><div>Café Example One</div><div class="meta">Vienna · Sachertorte</div></div></div>
+          <div class="ent"><svg class="i sm" data-i="pin"></svg><div><div>Konditorei Example Two</div><div class="meta">Vienna · Apple strudel</div></div></div>
+          <div class="ent"><svg class="i sm" data-i="pin"></svg><div><div>Example Three Bakery</div><div class="meta">Vienna · Cream slice</div></div></div>
+        </div></div>
+      <div class="block"><details><summary>Transcript<svg class="i sm" data-i="right"></svg></summary>
+        <p class="prose">Text supplied from Meta AI appears here in full, exactly as it was copied…</p></details></div>
+      <div class="block"><a class="btn ghost" href="#item"><svg class="i sm" data-i="ext"></svg>Open in Instagram</a></div>
+    </section>
+
+    <!-- ITEM: NOTE -->
+    <section class="page" id="p-note" data-tab="library">
+      <div class="topbar"><a class="iconbtn" href="#library" aria-label="Back"><svg class="i" data-i="left"></svg></a>
+        <button class="iconbtn" aria-label="More actions"><svg class="i" data-i="more"></svg></button></div>
+      <div style="display:flex;gap:8px;align-items:center;color:var(--text-2)"><svg class="i sm" data-i="note"></svg><span class="meta">Note · Yesterday · Italian</span></div>
+      <h1 style="margin-top:6px">Thoughts about religion</h1>
+      <div class="tags"><span class="tag">Reflections › Faith</span></div>
+      <div class="block"><p class="prose">Il testo della nota appare qui per intero, parola per parola, esattamente come è stato scritto. Nessun riassunto sostituisce il testo originale.</p></div>
+    </section>
+
+    <!-- ITEM: NEEDS CONTENT -->
+    <section class="page" id="p-needs" data-tab="library">
+      <div class="topbar"><a class="iconbtn" href="#library" aria-label="Back"><svg class="i" data-i="left"></svg></a>
+        <button class="iconbtn" aria-label="More actions"><svg class="i" data-i="more"></svg></button></div>
+      <div style="display:flex;gap:8px;align-items:center;color:var(--text-2)"><svg class="i sm" data-i="tiktok"></svg><span class="meta">TikTok · Today</span></div>
+      <h1 style="margin-top:6px;word-break:break-all">tiktok.com/@chef/video/7231…</h1>
+      <div class="banner" role="status"><svg class="i" data-i="alert"></svg>
+        <p><strong>This TikTok needs content.</strong> Paste the text about it or add screenshots, and Mimmo will do the rest.</p></div>
+      <label class="lbl" for="nc" style="display:block;margin-bottom:8px">Text about this video</label>
+      <textarea id="nc" class="box" placeholder="Paste what Meta AI (or anyone) said about it…"></textarea>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:space-between">
+        <button class="btn ghost"><svg class="i sm" data-i="img"></svg>Add images</button>
+        <button class="btn primary" data-toast="saved">Save</button>
+      </div>
+      <div class="block"><a class="btn ghost" href="#needs"><svg class="i sm" data-i="ext"></svg>Open in TikTok</a></div>
+    </section>
+
+    <!-- RECALL LIST -->
+    <section class="page" id="p-recall" data-tab="recall">
+      <div class="lib-head"><h1>Chats</h1></div>
+      <div class="list chatlist" style="margin-top:20px">
+        <a class="row" href="#chat"><span class="body"><div class="t">Recall me if I have some good pastry shops saved</div><div class="meta">Today</div></span><svg class="i sm chev" data-i="right"></svg></a>
+        <a class="row" href="#nomatch"><span class="body"><div class="t">Recall some papers about zero-sum thinking</div><div class="meta">Yesterday</div></span><svg class="i sm chev" data-i="right"></svg></a>
+        <a class="row" href="#chat"><span class="body"><div class="t">Recall my thoughts about god</div><div class="meta">3 Dec</div></span><svg class="i sm chev" data-i="right"></svg></a>
+      </div>
+    </section>
+
+    <!-- CHAT: MATCH -->
+    <section class="page" id="p-chat" data-tab="recall">
+      <div class="topbar"><a class="iconbtn" href="#recall" aria-label="Back"><svg class="i" data-i="left"></svg></a></div>
+      <div class="chat">
+        <div class="u" data-question>Recall me if I have some good pastry shops saved</div>
+        <div>
+          <p class="a">Yes — 3 pastry shops from your saved reels, all in <strong>Vienna</strong>: <strong>Café Example One</strong> (Sachertorte), <strong>Konditorei Example Two</strong> (apple strudel) and <strong>Example Three Bakery</strong> (cream slice).</p>
+          <div class="src"><div class="lbl">Sources</div>
+            <a class="scard" href="#item"><span class="ico"><svg class="i sm" data-i="reel"></svg></span><span class="body"><div class="t">Pastry shops in Vienna</div><div class="meta" style="font-size:13px">Instagram reel · Today</div></span><svg class="i sm" style="color:var(--text-3)" data-i="ext"></svg></a>
+            <a class="scard" href="#item"><span class="ico"><svg class="i sm" data-i="reel"></svg></span><span class="body"><div class="t">Best Konditorei in the 1st district</div><div class="meta" style="font-size:13px">Instagram reel · 28 Nov</div></span><svg class="i sm" style="color:var(--text-3)" data-i="ext"></svg></a>
+          </div>
+        </div>
+        <div class="u">Recall my thoughts about god</div>
+        <div>
+          <p class="a">Across 4 notes you keep coming back to two ideas: doubt as part of faith, and finding meaning in everyday gestures.</p>
+          <div class="src"><div class="lbl">Your notes (verbatim)</div>
+            <div class="quote"><div class="meta">Note · 14 Feb 2026</div>Full exact text of the note appears here, never paraphrased…</div>
+            <div class="quote"><div class="meta">Note · 3 Mar 2026</div>Il testo completo della nota, parola per parola…</div>
+          </div>
+        </div>
+        <div class="typing" aria-label="Mimmo is answering" hidden><i></i><i></i><i></i></div>
+      </div>
+      <div class="composer"><form class="ask" data-ask><input aria-label="Follow-up question" placeholder="Ask a follow-up…" autocomplete="off"><button class="send" aria-label="Send"><svg class="i" data-i="up"></svg></button></form></div>
+    </section>
+
+    <!-- CHAT: NO MATCH -->
+    <section class="page" id="p-nomatch" data-tab="recall">
+      <div class="topbar"><a class="iconbtn" href="#recall" aria-label="Back"><svg class="i" data-i="left"></svg></a></div>
+      <div class="chat">
+        <div class="u">Recall some papers about zero-sum thinking</div>
+        <div>
+          <p class="a"><strong>Nothing saved on this.</strong></p>
+          <div class="closest"><div class="lbl">Closest things you have</div><div class="hint">Not a direct match</div>
+            <a class="scard" href="#library"><span class="ico"><svg class="i sm" data-i="pdf"></svg></span><span class="body"><div class="t">Game theory and cooperation</div><div class="meta" style="font-size:13px">PDF · 12 Oct</div></span></a>
+          </div>
+        </div>
+      </div>
+      <div class="composer"><form class="ask" data-ask><input aria-label="Follow-up question" placeholder="Ask a follow-up…" autocomplete="off"><button class="send" aria-label="Send"><svg class="i" data-i="up"></svg></button></form></div>
+    </section>
+
+    <!-- SIGN-IN -->
+    <section class="page" id="p-signin" data-tab="none">
+      <div style="min-height:70dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px">
+        <div class="wordmark" style="font-size:48px">mimmo<span>.</span></div>
+        <p class="meta">Your second brain</p>
+        <button class="btn primary" style="margin-top:28px;padding:0 24px">Continue with Google</button>
+        <a href="#home" class="hint" style="margin-top:24px">← back to preview</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Capture sheet -->
+<div class="scrim" data-close-sheet></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cap-t">
+  <div class="grab"></div>
+  <h2 id="cap-t">Capture something</h2>
+  <textarea class="box" aria-label="Note, link or text" placeholder="Write a note, paste a link — or a link plus the text about it"></textarea>
+  <div class="err" role="alert"><svg class="i sm" data-i="x"></svg>No connection — try again.</div>
+  <div class="actions">
+    <button class="btn ghost"><svg class="i sm" data-i="clip"></svg>Attach file</button>
+    <button class="btn primary" data-save>Save</button>
+  </div>
+</div>
+
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const P={
+home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+library:'<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+reel:'<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+note:'<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/>',
+pdf:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
+img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+tiktok:'<circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/>',
+yt:'<path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+right:'<path d="m9 18 6-6-6-6"/>',
+left:'<path d="m15 18-6-6 6-6"/>',
+more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+tree:'<path d="M21 12h-8"/><path d="M21 6H8"/><path d="M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/>',
+clip:'<path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6A4 4 0 1 1 18 8.8l-8.6 8.6a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'
+};
+document.querySelectorAll('svg[data-i]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=P[s.dataset.i]||''});
+
+function route(){
+  const id=(location.hash||'#home').slice(1);
+  const page=document.getElementById('p-'+id)||document.getElementById('p-home');
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p===page));
+  document.querySelectorAll('.nav a').forEach(a=>{
+    if(a.dataset.tab===page.dataset.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelector('.nav').style.display=id==='signin'?'none':'';
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
+/* Ask → chat */
+function ask(q){
+  location.hash='chat';
+  const chat=document.querySelector('#p-chat .chat');
+  const u=document.createElement('div');u.className='u';u.textContent=q;
+  const t=chat.querySelector('.typing');chat.insertBefore(u,t);t.hidden=false;
+  setTimeout(()=>{t.hidden=true;const a=document.createElement('p');a.className='a';
+    a.textContent='(Preview) Mimmo would answer here, in the language of your question, followed by its sources.';
+    chat.insertBefore(a,t);a.scrollIntoView({behavior:'smooth',block:'center'})},1200);
+}
+document.querySelectorAll('[data-ask]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const i=f.querySelector('input');if(i.value.trim()){ask(i.value.trim());i.value=''}}));
+document.querySelectorAll('[data-q]').forEach(c=>c.addEventListener('click',()=>ask(c.dataset.q)));
+
+/* Library: grouped by topic › subtopic (sample data). An item can sit in more than one topic. */
+const TYPE={note:'Note',reel:'Instagram reel',tiktok:'TikTok',yt:'YouTube video',pdf:'Scientific paper',img:'Photo',link:'Web article'};
+const I={
+  vienna:{t:'Pastry shops in Vienna',k:'reel',d:'Today',h:'#item'},
+  konditorei:{t:'Best Konditorei in the 1st district',k:'reel',d:'28 Nov',h:'#item'},
+  sfoglia:{t:'tiktok.com/@chef/video/7231…',k:'tiktok',d:'Today',h:'#needs',s:'needs'},
+  sourdough:{t:'How sourdough really works',k:'yt',d:'1 Dec',h:'#library',s:'proc'},
+  cannoli:{t:'Cannoli recipe from nonna',k:'note',d:'25 Nov',h:'#note'},
+  religion:{t:'Thoughts about religion',k:'note',d:'Yesterday',h:'#note'},
+  doubt:{t:'Doubt is part of faith',k:'note',d:'3 Mar',h:'#note'},
+  journal:{t:'Morning thoughts on discipline',k:'note',d:'30 Nov',h:'#note'},
+  zerosum:{t:'Zero-sum thinking',k:'pdf',d:'Yesterday',h:'#library'},
+  gametheory:{t:'Game theory and cooperation',k:'pdf',d:'12 Oct',h:'#library'},
+  overstory:{t:'The Overstory — Richard Powers',k:'img',d:'2 Dec',h:'#library'},
+  bookslist:{t:'10 novels everyone should read',k:'link',d:'20 Nov',h:'#library'},
+};
+const TOPICS=[
+  {n:'Not sorted yet',items:['sfoglia','sourdough'],subs:[]},
+  {n:'Food & Pastry',items:['cannoli'],subs:[{n:'Vienna',items:['vienna','konditorei']}]},
+  {n:'Reflections',items:['religion','journal'],subs:[{n:'Faith',items:['doubt','religion']}]},
+  {n:'Psychology',items:['zerosum','gametheory'],subs:[]},
+  {n:'Books',items:['bookslist'],subs:[{n:'To read',items:['overstory']}]},
+  {n:'Travel',items:[],subs:[{n:'Vienna',items:['vienna','konditorei']}]},
+];
+function rowHTML(id){const x=I[id];
+  const badge=x.s==='needs'?'<span class="badge warn"><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true">'+P.alert+'</svg>Needs content</span>'
+    :x.s==='proc'?'<span class="badge proc"><span class="spin"></span>Processing…</span>':'';
+  const lead=x.k==='img'?'<span class="thumb" aria-hidden="true"></span>'
+    :'<span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P[x.k]+'</svg></span>';
+  return '<a class="row" href="'+x.h+'">'+lead+'<span class="body"><div class="t">'+x.t+'</div><div class="meta">'+TYPE[x.k]+' · '+x.d+'</div>'+badge+'</span>'
+    +'<svg class="i sm chev" viewBox="0 0 24 24" aria-hidden="true">'+P.right+'</svg></a>';
+}
+function renderLib(f){
+  const ok=id=>f==='all'||I[id].k===f;let html='';
+  TOPICS.forEach(t=>{
+    const direct=t.items.filter(ok);
+    const subs=t.subs.map(s=>({n:s.n,items:s.items.filter(ok)})).filter(s=>s.items.length);
+    const total=new Set([...direct,...subs.flatMap(s=>s.items)]).size;
+    if(!total)return;
+    html+='<details class="topic" open><summary><h2>'+t.n+'</h2><span class="count">'+total+'</span>'
+      +'<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true">'+P.right+'</svg></summary>';
+    if(direct.length)html+='<div class="list">'+direct.map(rowHTML).join('')+'</div>';
+    subs.forEach(s=>{html+='<div class="sub"><h3><span class="parent">'+t.n+' /</span>'+s.n+'<span class="count">'+s.items.length+'</span></h3>'
+      +'<div class="list">'+s.items.map(rowHTML).join('')+'</div></div>'});
+    html+='</details>';
+  });
+  document.getElementById('topics').innerHTML=html;
+  document.getElementById('lib-empty').hidden=!!html;
+}
+renderLib('all');
+document.querySelectorAll('[data-filter] .chip').forEach(c=>c.addEventListener('click',()=>{
+  c.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed','true');
+  renderLib(c.dataset.f)}));
+
+/* Sheet */
+const sheet=document.querySelector('.sheet'),scrim=document.querySelector('.scrim');
+function openSheet(o){sheet.classList.toggle('on',o);scrim.classList.toggle('on',o);if(o)setTimeout(()=>sheet.querySelector('textarea').focus(),250)}
+document.querySelectorAll('[data-open-sheet]').forEach(b=>b.addEventListener('click',()=>openSheet(true)));
+scrim.addEventListener('click',()=>openSheet(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')openSheet(false)});
+document.querySelector('[data-save]').addEventListener('click',()=>{const ta=sheet.querySelector('textarea');
+  if(!ta.value.trim()){ta.focus();return}ta.value='';openSheet(false);toast('saved')});
+
+/* Toast */
+const tEl=document.querySelector('.toast');let tt;
+function toast(kind){
+  tEl.innerHTML=kind==='dup'
+    ?'Already saved on 3 Dec <a href="#item">Open</a>'
+    :'<svg class="i sm ok" viewBox="0 0 24 24" aria-hidden="true">'+P.check+'</svg>Saved to Mimmo';
+  tEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tEl.classList.remove('on'),3000);
+}
+document.querySelectorAll('[data-toast]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.toast)));
+
+/* Desktop drop zone hint */
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();toast('saved')});
+</script>
+</body>
+</html>

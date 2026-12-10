@@ -1,0 +1,19 @@
+.wordmark {
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.wordmark-nav {
+  font-size: 26px;
+}
+
+.wordmark-hero {
+  font-size: var(--sp-12);
+}
+
+.wordmark-dot {
+  color: var(--accent);
+}

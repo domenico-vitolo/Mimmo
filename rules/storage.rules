@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Mimmo Storage rules (TDD §12). Template: scripts/build-rules.mjs replaces
+// __OWNER_UID__ and writes the deployable /storage.rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == '__OWNER_UID__';
+    }
+
+    // Kept files and thumbnails: owner reads, only functions write.
+    match /items/{allPaths=**} {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+
+    // Web uploads waiting for `capture` to claim them (deleted after 1 day).
+    match /uploads/{uid}/{allPaths=**} {
+      allow read: if false;
+      allow create, update: if isOwner()
+        && uid == request.auth.uid
+        && request.resource.size <= 25 * 1024 * 1024
+        && (request.resource.contentType.matches('image/(jpeg|png|heic|heif|webp)')
+            || request.resource.contentType == 'application/pdf');
+      allow delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

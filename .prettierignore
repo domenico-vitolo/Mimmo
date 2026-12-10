@@ -1,0 +1,11 @@
+node_modules
+dist
+lib
+web/dev-dist
+coverage
+package-lock.json
+docs/design-system
+web/src/styles/tokens.css
+firestore.rules
+storage.rules
+*.md

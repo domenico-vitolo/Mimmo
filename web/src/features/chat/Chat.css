@@ -1,0 +1,269 @@
+/* Chat (MASTER §3.6; preview .chat, .u, .a, .src, .quote, .scard, .typing) */
+.chat-bar {
+  margin: -4px -10px var(--sp-3);
+}
+
+.chat-back {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  transition: background var(--dur-fast);
+}
+
+.chat-back:hover {
+  background: var(--surface);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* The owner's question: right-aligned bubble */
+.chat-question {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 10px var(--sp-4);
+  background: var(--surface-2);
+  border-radius: 20px 20px 6px 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Mimmo's answer: left, full width, no bubble */
+.answer-text {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.answer-text p + p,
+.answer-text p + ul,
+.answer-text p + ol,
+.answer-text ul + p,
+.answer-text ol + p {
+  margin-top: 10px;
+}
+
+.answer-text ul,
+.answer-text ol {
+  padding-left: 22px;
+}
+
+.answer-text li + li {
+  margin-top: var(--sp-1);
+}
+
+.answer-text strong {
+  font-weight: 600;
+}
+
+.answer-text code {
+  font-size: var(--fs-meta);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+.answer-failed {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  color: var(--text-2);
+}
+
+.answer-failed-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 3px;
+  color: var(--warning);
+}
+
+/* Sources */
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.sources-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sources-label {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sources-more {
+  align-self: flex-start;
+}
+
+.source-skeleton {
+  height: 58px;
+  border-radius: var(--r-row);
+}
+
+/* Note quoted in full, with the accent left bar */
+.quote-card {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-row);
+}
+
+.quote-meta {
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-label);
+}
+
+.quote-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.quote-meta a:hover {
+  color: var(--text);
+}
+
+.quote-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Compact source card */
+.source-card {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-row);
+  overflow: hidden;
+}
+
+.source-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 58px;
+  padding: 10px var(--sp-3);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--dur-fast);
+}
+
+.source-card-main:hover,
+.source-card-main:active {
+  background: var(--surface-2);
+}
+
+.source-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.source-card-title {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.source-card-meta {
+  font-size: var(--fs-label);
+  color: var(--text-2);
+}
+
+.source-card-open {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  align-self: stretch;
+  color: var(--text-3);
+  border-left: 1px solid var(--border);
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.source-card-open:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.source-card-open-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Typing indicator: 3 dots */
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 6px 0;
+}
+
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-3);
+  animation: typing-dot 1.2s infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing i {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Chats history */
+.chat-list {
+  margin-top: 20px;
+}
+
+.chat-row .item-row-title {
+  white-space: normal;
+}

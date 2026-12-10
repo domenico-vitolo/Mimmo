@@ -1,0 +1,48 @@
+{
+  "name": "mimmo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "functions",
+    "web"
+  ],
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run check:design",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check:design": "node scripts/check-design.mjs",
+    "rules:build": "node scripts/build-rules.mjs",
+    "build": "npm run rules:build && npm run build -w functions && npm run build -w web",
+    "dev": "npm run dev -w web",
+    "emulators": "npm run rules:build -- --local && npm run build -w functions && firebase emulators:start --project demo-mimmo",
+    "test:emulators": "npm run rules:build -- --local && firebase emulators:exec --project demo-mimmo --only auth,firestore,storage \"vitest run --config functions/vitest.emulator.config.ts\"",
+    "deploy": "npm run check && firebase deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase-tools": "^15.38.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@firebase/util@1.15.3": true,
+    "protobufjs@7.6.6": true,
+    "re2": false
+  }
+}

@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.firebase/
+*.log
+.env
+.env.*
+.secret.local
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.DS_Store
+Thumbs.db
+
+# Functions deploy parameters hold no secrets (secrets live in Secret Manager)
+!functions/.env
+!functions/.env.local
+!.env.example
+
+# Live project id and web config stay on this PC (copy the .example files)
+.firebaserc
+
+# Generated
+/firestore.rules
+/storage.rules
+functions/lib/
+web/dev-dist/
+coverage/
+*-debug.log

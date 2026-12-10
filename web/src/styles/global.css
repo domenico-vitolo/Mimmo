@@ -1,0 +1,163 @@
+/* Global base styles. Values come from tokens.css (MASTER.md). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+h1 {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  stroke-width: 2;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  animation: page-in var(--dur) var(--ease);
+}
+
+.page-wide {
+  max-width: 960px;
+}
+
+/* Opacity only: a transform would break pinned bars (MASTER preview note). */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.empty {
+  margin-top: var(--sp-4);
+  color: var(--text-2);
+}
+
+.splash {
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+/* Primary pill button: white on accent, ≥ 15px semibold (MASTER accepted exception) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: 0 var(--sp-6);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  transition: transform var(--dur-fast);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Secondary pill button on a surface (MASTER: Attach file) */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  transition:
+    background var(--dur-fast),
+    transform var(--dur-fast);
+}
+
+.btn-ghost:hover {
+  background: var(--bg);
+}
+
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.library-list {
+  margin-top: var(--sp-6);
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

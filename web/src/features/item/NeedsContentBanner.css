@@ -1,0 +1,104 @@
+/* Needs-content banner (MASTER §3.5): --warning-soft background, warning icon + label. */
+.needs {
+  margin-top: var(--sp-6);
+  padding: var(--sp-4);
+  background: var(--warning-soft);
+  border-radius: var(--r-card);
+}
+
+.needs-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--warning);
+}
+
+.needs-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.needs-box {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  max-height: 50dvh;
+  margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  resize: vertical;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-row);
+  outline: 0;
+  line-height: var(--lh-body);
+}
+
+.needs-box:focus {
+  border-color: var(--accent);
+}
+
+.needs-box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.needs-box::placeholder {
+  color: var(--text-3);
+}
+
+.needs-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  list-style: none;
+}
+
+.needs-file {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding-left: var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-label);
+  font-weight: 500;
+}
+
+.needs-file-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.needs-file-remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--text-2);
+}
+
+.needs-small-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.needs-error {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-meta);
+  color: var(--text);
+}
+
+.needs-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}

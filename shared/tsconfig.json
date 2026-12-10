@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  // DOM lib only for URL, which both browsers and Node provide.
+  "compilerOptions": { "lib": ["ES2022", "DOM"], "types": [] },
+  "include": ["src"]
+}

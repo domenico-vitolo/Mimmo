@@ -1,0 +1,36 @@
+/* The item's … menu (MASTER §3.5). */
+.item-menu {
+  position: relative;
+}
+
+.item-menu-list {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: 10;
+  min-width: 180px;
+  padding: var(--sp-1);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-row);
+}
+
+.item-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.item-menu-item:hover,
+.item-menu-item:focus-visible {
+  background: var(--surface-3);
+}
+
+.item-menu-danger {
+  color: var(--danger);
+}

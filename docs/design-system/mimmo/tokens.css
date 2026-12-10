@@ -1,0 +1,60 @@
+/* Mimmo design tokens — dark only, clean & neutral. Source of truth: MASTER.md */
+:root {
+  color-scheme: dark;
+
+  /* Colour */
+  --bg: #0A0A0B;
+  --surface: #161618;
+  --surface-2: #1F1F22;
+  --border: #2A2A2E;
+  --text: #F5F5F7;
+  --text-2: #A1A1A6;
+  --text-3: #8E8E93;
+  --accent: #0A84FF;
+  --accent-soft: rgba(10, 132, 255, 0.14);
+  --success: #30D158;
+  --warning: #FFD60A;
+  --warning-soft: rgba(255, 214, 10, 0.12);
+  --danger: #FF453A;
+  --on-accent: #FFFFFF;
+  --surface-3: #2C2C2E;
+  --border-strong: #3A3A3C;
+  --handle: #48484A;
+  --bar: rgba(22, 22, 24, 0.92);
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+  --fs-display: 34px;
+  --fs-title: 28px;
+  --fs-topic: 22px;
+  --fs-section: 20px;
+  --fs-body: 17px;
+  --fs-meta: 15px;
+  --fs-label: 13px;
+  --lh-body: 1.5;
+
+  /* Spacing (4-pt grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* Shape */
+  --r-row: 12px;
+  --r-card: 16px;
+  --r-pill: 999px;
+  --touch: 44px;
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; }
+}
