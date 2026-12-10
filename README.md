@@ -81,7 +81,3 @@ Mimmo is a personal project for a single owner and is under active development.
 ## License
 
 No license yet: all rights reserved.
-
-## Author
-
-**Domenico Vitolo**
