@@ -73,9 +73,9 @@ Mimmo is a personal project for a single owner and is under active development.
 | M5 - AI processing: files          | Done   |
 | M6 - Library & item detail         | Done   |
 | M7 - Recall: the answer            | Done   |
-| M8 - Recall: follow-ups & honesty  | Next   |
-| M9 - Weekly topic tidy-up          | Planned |
-| M10 - Acceptance & hand-over       | Planned |
+| M8 - Recall: follow-ups & honesty  | Done   |
+| M9 - Weekly topic tidy-up          | Done   |
+| M10 - Acceptance & hand-over       | To Do  |
 
 
 ## License
