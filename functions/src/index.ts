@@ -11,3 +11,4 @@ export { retryItemFn as retryItem } from './processing/retryItem';
 export { updateItemFn as updateItem } from './items/updateItem';
 export { deleteItemFn as deleteItem } from './items/deleteItem';
 export { recallFn as recall } from './recall/recall';
+export { tidyTopics } from './tidy/tidyTopics';

@@ -1,11 +1,12 @@
-// Bundles smoke-live.ts — or recall-smoke.ts with `recall` as first argument —
-// (shared/ inlined) into a temp file and runs it.
+// Bundles smoke-live.ts — or recall-smoke.ts with `recall` as first argument, or
+// force-tidy.ts with `tidy` — (shared/ inlined) into a temp file and runs it.
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 
-const recall = process.argv[2] === 'recall';
-if (recall) process.argv.splice(2, 1);
-const entry = recall ? './recall-smoke.ts' : './smoke-live.ts';
+const modes = { recall: './recall-smoke.ts', tidy: './force-tidy.ts' };
+const mode = modes[process.argv[2]];
+if (mode) process.argv.splice(2, 1);
+const entry = mode ?? './smoke-live.ts';
 
 // Inside the repo so the bundle finds node_modules.
 const out = fileURLToPath(new URL('../../node_modules/.cache/mimmo-smoke.mjs', import.meta.url));

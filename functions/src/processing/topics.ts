@@ -27,6 +27,14 @@ export async function loadTopics(tx?: Transaction): Promise<KnownTopic[]> {
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as TopicDoc) }));
 }
 
+/** A new topic's id: hash of parent + name key (shared by processing and the tidy-up). */
+export function topicDocId(parentId: string | null, name: string): string {
+  return createHash('sha256')
+    .update(`${parentId ?? ''}|${topicKey(name)}`)
+    .digest('hex')
+    .slice(0, 20);
+}
+
 /** The topic list for the prompt: names with their parent's name. */
 export function promptTopics(known: KnownTopic[]): PromptTopic[] {
   const byId = new Map(known.map((t) => [t.id, t]));
@@ -58,10 +66,7 @@ export function assignTopics(
     // Id from parent + key: two runs creating the same topic at once collide on
     // `create` (one retries and finds it) instead of making two "Travel" sections.
     // A renamed topic (M9) may hold that id already: then a random id.
-    const id = createHash('sha256')
-      .update(`${parentId ?? ''}|${topicKey(name)}`)
-      .digest('hex')
-      .slice(0, 20);
+    const id = topicDocId(parentId, name);
     const ref = all.some((t) => t.id === id) ? topics().doc() : topics().doc(id);
     const created: KnownTopic = {
       id: ref.id,

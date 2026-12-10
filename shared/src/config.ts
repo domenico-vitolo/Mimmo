@@ -120,4 +120,19 @@ export const config = {
   recallHistoryScan: 20,
   /** Most of the previous answer's sources always added to a follow-up's candidates (TDD §9.1 step 5). */
   recallFollowupSources: 10,
+
+  // ── Weekly topic tidy-up (TDD §8, M9) ──
+  /** When `tidyTopics` runs (Cloud Scheduler syntax, owner's time zone). */
+  tidySchedule: 'every sunday 03:00',
+  /** Item titles shown per topic to the tidy-up model (TDD §8 step 1). */
+  tidySampleTitles: 5,
+  /** A top-level topic with more direct items than this and no subtopics shows all its titles (split candidate). */
+  tidySplitOver: 25,
+  /** Most titles listed for one topic, even a big one (keeps the prompt bounded). */
+  tidyMaxTitles: 300,
+  /** Fewest items a new subtopic from a split must get (one-item subtopics are clutter). */
+  tidyMinSubtopicItems: 2,
+  /** Longest topic name the tidy-up may write, in characters and words. */
+  tidyMaxNameChars: 40,
+  tidyMaxNameWords: 4,
 } as const;
