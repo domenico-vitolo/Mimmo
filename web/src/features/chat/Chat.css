@@ -251,41 +251,6 @@
   color: var(--text-2);
 }
 
-/* Follow-up composer, pinned at the bottom (MASTER §3.6; preview .composer) */
-.chat-page {
-  padding-bottom: 88px;
-}
-
-.chat-composer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: max(calc(var(--tabbar-h) + env(safe-area-inset-bottom)), var(--kb-inset, 0px));
-  z-index: 10;
-  padding: var(--sp-6) 20px 10px;
-  background: linear-gradient(transparent, var(--bg) 40%);
-}
-
-.chat-composer .ask,
-.chat-composer-error {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.chat-composer-error {
-  margin-top: 6px;
-  font-size: var(--fs-meta);
-  color: var(--danger);
-}
-
-@media (min-width: 1024px) {
-  .chat-composer {
-    left: 232px; /* the sidebar (AppLayout.css) */
-    bottom: 0;
-    padding: var(--sp-4) 40px var(--sp-6);
-  }
-}
-
 /* Typing indicator: 3 dots */
 .typing {
   display: flex;

@@ -3,6 +3,7 @@ import { AskField } from '../../components/AskField';
 import { recallCall } from '../../lib/api';
 import { useKeyboardInset } from '../../lib/useKeyboardInset';
 import { recallErrorMessage, startRecall } from './recallStore';
+import './ChatComposer.css';
 
 /**
  * Follow-up composer, pinned at the bottom of a chat (MASTER §3.6, FR-26): the
