@@ -159,3 +159,20 @@ Each milestone appends ≤ 15 lines: what was built, deviations from the TDD, go
 - Gotchas: scroll with `window.scrollTo(scrollHeight)`, not `scrollIntoView` (the end hides behind the composer). The Functions
   emulator serves the build made at `npm run emulators` start — rebuild/restart to test server changes in the local app.
   Advisor plan by the session (Opus); review by an Opus subagent (fixed: overlapping calls, 40-candidate cap, empty sources lines).
+
+## M9 — Weekly topic tidy-up (2026-12-10) — deployed; first run Sun 13 Dec 03:00, owner check after it
+
+- Built: `functions/src/tidy/` — `prompt.ts` (tree as text with T1/i1 refs; ≤5 titles per topic, all titles of a top-level
+  topic with > 25 direct items and no subtopics; `TIDY_SCHEMA` = `merges`/`splits`/`renames` arrays + `reason`), `plan.ts`
+  (merges → splits → renames on a copy; a bad op is skipped with a reason, the rest apply; `checkResult` throws on item loss,
+  3 levels, duplicate names; `countTopics` recounts `itemCount`/`lastItemAt` = newest direct item's `createdAt`, lists empty
+  topics), `names.ts` (English check: ASCII only + foreign-word list), `runTidy.ts`, `tidyTopics.ts`. 260 unit + 103 emulator tests.
+- Deviations: applied in ONE transaction (re-reads all topics + items, re-plans on fresh data) instead of batches, so a failed
+  run truly changes nothing; emulator test moves 600 items (> 1,200 writes) fine. Merging subtopics of different parents is
+  refused (FR-17's "Pastry shops › Vienna" + "Travel › Vienna"). Split subtopics need ≥ 2 items. Quota/503 → the scheduled run
+  throws → Cloud Scheduler retries (2×, ≥ 10 min); `timeoutSeconds` 170 (< scheduler's 180 s deadline). Item `updatedAt` not touched.
+- **Owner decision: no on-demand live tidy-up in v1** (maybe later). `force-tidy.ts` (`node functions/scripts/run-smoke.mjs tidy`)
+  runs only against emulators here (no Google ADC on this PC; reading the firebase CLI token was refused). Live smoke = Sunday's run.
+- To check after a run: `tidyLog` (status, applied/rejected with reasons, counts) via the Firebase MCP / Console.
+- Known: a processItem run that started before a tidy may re-create a merged/renamed topic name (fixed next week).
+  Advisor plan by the session (Opus); review by an Opus subagent (fixed: cross-parent merges, place names, one-item subtopics).
