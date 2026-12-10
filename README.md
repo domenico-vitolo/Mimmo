@@ -57,7 +57,7 @@ backend, and one AI:
 ![Toolbox](docs/presentation/15-toolbox.png)
 
 Before any code, four documents were written in order, each after a question-and-answer round:
-requirements, design system, technical design and build plan. The app was then built one milestone
+requirements (PRD), design system, technical design (TDD) and build plan. The app was then built one milestone
 at a time with Claude Code. The documents are in [`docs/`](docs/).
 
 ## Project status
@@ -66,42 +66,17 @@ Mimmo is a personal project for a single owner and is under active development.
 
 | Milestone                          | Status |
 | ---------------------------------- | ------ |
-| M1 — Foundations & sign-in         | Done   |
-| M2 — Save from the web app         | Done   |
-| M3 — "Save to Mimmo" Shortcut      | Done   |
-| M4 — AI processing: text items     | Done   |
-| M5 — AI processing: files          | Done   |
-| M6 — Library & item detail         | Done   |
-| M7 — Recall: the answer            | Done   |
-| M8 — Recall: follow-ups & honesty  | Next   |
-| M9 — Weekly topic tidy-up          | Planned |
-| M10 — Acceptance & hand-over       | Planned |
+| M1 - Foundations & sign-in         | Done   |
+| M2 - Save from the web app         | Done   |
+| M3 - "Save to Mimmo" Shortcut      | Done   |
+| M4 - AI processing: text items     | Done   |
+| M5 - AI processing: files          | Done   |
+| M6 - Library & item detail         | Done   |
+| M7 - Recall: the answer            | Done   |
+| M8 - Recall: follow-ups & honesty  | Next   |
+| M9 - Weekly topic tidy-up          | Planned |
+| M10 - Acceptance & hand-over       | Planned |
 
-## Running it locally
-
-Mimmo is built for one owner, so the live app only lets that account in. You can still run the whole
-thing on your own computer with test data, using the Firebase Emulators.
-
-**You need:** Node.js 22, Java (for the emulators) and the Firebase CLI (installed with the project).
-
-```powershell
-npm install
-npm run emulators
-```
-
-Then, in a second terminal:
-
-```powershell
-node scripts/seed-emulator.mjs
-npm run dev:emulators -w web
-```
-
-Open http://127.0.0.1:5173 and sign in as the seeded "Mimmo Owner" account.
-
-`npm run check` runs types, lint, formatting, unit tests and the design checks.
-
-To deploy your own copy you would need your own Firebase project: copy `.firebaserc.example` to
-`.firebaserc` and `web/.env.example` to `web/.env.production`, and fill them in.
 
 ## License
 
@@ -109,4 +84,4 @@ No license yet: all rights reserved.
 
 ## Author
 
-**Domenico Vitolo** · [github.com/domenico-vitolo](https://github.com/domenico-vitolo)
+**Domenico Vitolo**
