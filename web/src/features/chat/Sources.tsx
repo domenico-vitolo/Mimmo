@@ -1,82 +1,46 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { ExternalLink } from 'lucide-react';
 import { config } from '@mimmo/shared/config';
-import { dayLabel } from '@mimmo/shared/text/savedDate';
-import { Thumb } from '../../components/Thumb';
-import { TYPE_LABEL } from '../../lib/itemLabels';
-import { displayTitle, type Item } from '../../lib/items';
-import type { ItemContent } from '@mimmo/shared/types/item';
+import { GoneCard, NoteQuote, SourceCard } from './SourceCards';
 import { useSources, type SourceEntry } from './useSources';
 
-const dateOf = (item: Item) => (item.createdAt ? dayLabel(item.createdAt.toDate()) : 'Today');
-
-/** A note quoted in full, exactly as written (MASTER §3.6, FR-27). */
-function NoteQuote({ item, content }: { item: Item; content: ItemContent | undefined }) {
-  const text = [content?.noteText, content?.ownerText].filter(Boolean).join('\n\n');
+function Loading() {
   return (
-    <figure className="quote-card">
-      <figcaption className="quote-meta">
-        <Link to={`/item/${item.id}`}>Note · {dateOf(item)}</Link>
-      </figcaption>
-      <blockquote className="quote-text">{text || displayTitle(item)}</blockquote>
-    </figure>
-  );
-}
-
-/** Compact source card opening the item, with a secondary Open original (MASTER §3.6). */
-function SourceCard({ item }: { item: Item }) {
-  const original = item.sourceUrl ?? item.normalizedUrl;
-  return (
-    <div className="source-card">
-      <Link className="source-card-main" to={`/item/${item.id}`}>
-        <Thumb type={item.type} thumb={item.thumb} />
-        <span className="source-card-body">
-          <span className="source-card-title">{displayTitle(item)}</span>
-          <span className="source-card-meta">
-            {TYPE_LABEL[item.type]} · {dateOf(item)}
-          </span>
-        </span>
-      </Link>
-      {original && (
-        <a
-          className="source-card-open"
-          href={original}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Open original: ${displayTitle(item)}`}
-        >
-          <ExternalLink aria-hidden="true" className="source-card-open-icon" />
-        </a>
-      )}
+    <div className="sources" aria-busy="true" aria-label="Loading sources">
+      <span className="skeleton source-skeleton" />
     </div>
   );
 }
 
-type Loaded = { item: Item; content?: ItemContent };
-const loaded = (e: SourceEntry | undefined): e is Loaded => !!e && e !== 'missing';
+const keyOf = (id: string, i: number) => `${id}:${i}`;
+
+/** One source: a note quoted in full, a card, or a "Deleted item" placeholder. */
+function Entry({ entry, quoteNotes }: { entry: SourceEntry; quoteNotes: boolean }) {
+  if (entry === 'missing' || entry === 'error') return <GoneCard reason={entry} />;
+  return quoteNotes && entry.item.type === 'note' ? (
+    <NoteQuote item={entry.item} content={entry.content} />
+  ) : (
+    <SourceCard item={entry.item} />
+  );
+}
+
+const isNote = (e: SourceEntry) => typeof e === 'object' && e.item.type === 'note';
 
 /**
  * Sources under an answer: the first 10, then "Show more" (D7). Notes and other
- * items are grouped, each group where its first source falls in the model's order.
- * Deleted items are left out here; M8 shows them as "Deleted item".
+ * items are grouped, each group where its first source falls in the model's order;
+ * deleted items stay in their place as "Deleted item" (D14).
  */
 export function Sources({ ids }: { ids: string[] }) {
   const [all, setAll] = useState(false);
   const entries = useSources(ids);
   if (!ids.length) return null;
-  if (!entries) {
-    return (
-      <div className="sources" aria-busy="true" aria-label="Loading sources">
-        <span className="skeleton source-skeleton" />
-      </div>
-    );
-  }
-  const shown = (all ? ids : ids.slice(0, config.sourcesShown))
-    .map((id) => entries.get(id))
-    .filter(loaded);
-  const notes = shown.filter((s) => s.item.type === 'note');
-  const others = shown.filter((s) => s.item.type !== 'note');
+  if (!entries) return <Loading />;
+  const shown = (all ? ids : ids.slice(0, config.sourcesShown)).map((id) => ({
+    id,
+    entry: entries.get(id) ?? ('error' as const),
+  }));
+  const notes = shown.filter((s) => isNote(s.entry));
+  const others = shown.filter((s) => !isNote(s.entry));
   const groups = [
     { key: 'notes', label: 'Your notes (verbatim)', list: notes },
     { key: 'others', label: 'Sources', list: others },
@@ -90,13 +54,9 @@ export function Sources({ ids }: { ids: string[] }) {
       {groups.map((g) => (
         <section key={g.key} className="sources-group" aria-label={g.label}>
           <h3 className="sources-label">{g.label}</h3>
-          {g.list.map(({ item, content }) =>
-            item.type === 'note' ? (
-              <NoteQuote key={item.id} item={item} content={content} />
-            ) : (
-              <SourceCard key={item.id} item={item} />
-            ),
-          )}
+          {g.list.map((s, i) => (
+            <Entry key={keyOf(s.id, i)} entry={s.entry} quoteNotes />
+          ))}
         </section>
       ))}
       {!all && hidden > 0 && (
@@ -105,5 +65,29 @@ export function Sources({ ids }: { ids: string[] }) {
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * No match (FR-29, MASTER §3.6): the dimmed "Closest things you have", captioned
+ * *Not a direct match*. Every item is a compact card, notes included: these are
+ * pointers, not the answer.
+ */
+export function ClosestSources({ ids }: { ids: string[] }) {
+  const entries = useSources(ids);
+  if (!ids.length) return null;
+  if (!entries) return <Loading />;
+  return (
+    <section className="sources sources-closest" aria-label="Closest things you have">
+      <div>
+        <h3 className="sources-label">Closest things you have</h3>
+        <p className="sources-hint">Not a direct match</p>
+      </div>
+      <div className="sources-group">
+        {ids.map((id, i) => (
+          <Entry key={keyOf(id, i)} entry={entries.get(id) ?? 'error'} quoteNotes={false} />
+        ))}
+      </div>
+    </section>
   );
 }

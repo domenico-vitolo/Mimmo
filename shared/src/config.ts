@@ -114,4 +114,10 @@ export const config = {
   maxClosest: 3,
   /** Sources shown under an answer before "Show more" (D7). */
   sourcesShown: 10,
+  /** Earlier chat messages given to the answer call on a follow-up (TDD §9.2, M8). */
+  recallHistoryMessages: 6,
+  /** Newest messages read to find them (failed answers are skipped). */
+  recallHistoryScan: 20,
+  /** Most of the previous answer's sources always added to a follow-up's candidates (TDD §9.1 step 5). */
+  recallFollowupSources: 10,
 } as const;

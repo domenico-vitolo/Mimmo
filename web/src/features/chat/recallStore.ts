@@ -8,6 +8,8 @@ import type { Message, RecallChunk, RecallRequest, RecallResponse } from '@mimmo
  */
 export interface PendingAnswer {
   question: string;
+  /** Messages the chat already held when this was asked: only later ones belong to it. */
+  after: number;
   text: string;
   status: 'waiting' | 'streaming' | 'done' | 'error';
   /** Saved assistant message: once it's in the chat's messages, this entry is no longer shown. */
@@ -15,8 +17,17 @@ export interface PendingAnswer {
   /** From the final reply, so sources show without waiting for the database listener. */
   match?: RecallResponse['match'];
   sourceItemIds?: string[];
+  closestItemIds?: string[];
   error?: string;
+  /**
+   * Set a while after the call ended without the saved answer showing up (server
+   * gone, listener stuck): the composer stops waiting for it (M8 review).
+   */
+  stale?: boolean;
 }
+
+/** How long after a call ends the composer keeps waiting for its saved answer. */
+const STALE_MS = 190_000; // longer than the function's 180 s
 
 /** The parts of the callable's `.stream()` the store needs (faked in tests). */
 export type RecallStream = (data: RecallRequest) => Promise<{
@@ -48,7 +59,8 @@ export function recallErrorMessage(err: unknown): string {
 }
 
 /**
- * Asks Mimmo. Resolves with the chat id as soon as the server sends it (the
+ * Asks Mimmo — a new chat, or a follow-up in `chatId` that already holds `after`
+ * messages (M8). Resolves with the chat id as soon as the server sends it (the
  * caller then opens `/chat/:id`) and keeps streaming into the store. Rejects only
  * when the call fails before the chat exists.
  */
@@ -56,13 +68,14 @@ export function startRecall(
   call: RecallStream,
   question: string,
   chatId?: string,
+  after = 0,
 ): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     let id: string | null = null;
     const opened = (cid: string) => {
       if (id) return;
       id = cid;
-      set(cid, { question, text: '', status: 'waiting' });
+      set(cid, { question, after, text: '', status: 'waiting' });
       resolve(cid);
     };
     void (async () => {
@@ -87,11 +100,18 @@ export function startRecall(
                 messageId: res.messageId,
                 match: res.match,
                 sourceItemIds: res.sourceItemIds,
+                closestItemIds: res.closestItemIds,
               },
         );
       } catch (err) {
         if (id) patch(id, () => ({ status: 'error', error: recallErrorMessage(err) }));
         else reject(err);
+      }
+      if (id) {
+        const mine = pending.get(id);
+        setTimeout(() => {
+          if (id && pending.get(id) === mine) patch(id, () => ({ stale: true }));
+        }, STALE_MS);
       }
     })();
   });
@@ -117,12 +137,24 @@ export function pendingAnswer(chatId: string): PendingAnswer | undefined {
   return pending.get(chatId);
 }
 
+type Listed = Pick<Message, 'role' | 'text'> & { id: string };
+
+/** The messages saved since the pending question was asked. */
+const newSince = (list: Listed[], pending: Pick<PendingAnswer, 'after'>) =>
+  list.slice(pending.after);
+
 /** True when the chat already holds a saved answer to the pending question. */
 export function isAnswered(
-  list: (Pick<Message, 'role' | 'text'> & { id: string })[],
-  pending: PendingAnswer,
+  list: Listed[],
+  pending: Pick<PendingAnswer, 'question' | 'after' | 'messageId'>,
 ): boolean {
   if (pending.messageId && list.some((m) => m.id === pending.messageId)) return true;
-  const asked = list.findLastIndex((m) => m.role === 'user' && m.text === pending.question);
-  return asked >= 0 && list.slice(asked + 1).some((m) => m.role === 'assistant');
+  const later = newSince(list, pending);
+  const asked = later.findLastIndex((m) => m.role === 'user' && m.text === pending.question);
+  return asked >= 0 && later.slice(asked + 1).some((m) => m.role === 'assistant');
+}
+
+/** True once the pending question is among the saved messages (until then the store's copy shows). */
+export function isQuestionSaved(list: Listed[], pending: Pick<PendingAnswer, 'after'>): boolean {
+  return newSince(list, pending).some((m) => m.role === 'user');
 }

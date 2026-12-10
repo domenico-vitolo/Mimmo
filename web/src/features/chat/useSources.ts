@@ -24,8 +24,11 @@ async function readDoc(ref: DocumentReference) {
   return getDoc(ref);
 }
 
-/** A source as shown under an answer: the card, plus the full text for notes. */
-export type SourceEntry = { item: Item; content?: ItemContent } | 'missing';
+/**
+ * A source as shown under an answer: the card, plus the full text for notes.
+ * `missing` = the item was deleted (D14); `error` = it couldn't be read (offline).
+ */
+export type SourceEntry = { item: Item; content?: ItemContent } | 'missing' | 'error';
 
 /**
  * Sources come from the database, never from the model (TDD §9.3): each id's card,
@@ -48,7 +51,7 @@ export function useSources(ids: string[]): Map<string, SourceEntry> | null {
           const content = await readDoc(doc(db, 'items', id, 'content', 'main'));
           return [id, { item, content: (content.data() as ItemContent | undefined) ?? {} }];
         } catch {
-          return [id, 'missing'];
+          return [id, 'error'];
         }
       }),
     ).then((entries) => {

@@ -56,12 +56,14 @@ describe('startRecall', () => {
     expect(pendingAnswer('c1')).toMatchObject({ question: 'q?', status: 'waiting', text: '' });
     await settle();
     expect(pendingAnswer('c1')).toEqual({
+      after: 0,
       question: 'q?',
       text: 'Hello',
       status: 'done',
       messageId: 'm2',
       match: 'direct',
       sourceItemIds: [],
+      closestItemIds: [],
     });
   });
 

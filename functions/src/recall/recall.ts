@@ -8,6 +8,7 @@ import { QuotaError, type Gemini } from '../lib/gemini';
 import { GEMINI_API_KEY, gemini } from '../lib/geminiClient';
 import { requireOwner } from '../lib/owner';
 import { loadCandidates } from './candidates';
+import { NO_HISTORY, loadHistory } from './history';
 import { recallRequest } from './prompt';
 import { retrieve } from './retrieve';
 import { SourcesSplitter, parseSources } from './sourcesSplitter';
@@ -33,8 +34,12 @@ export async function recall(
   deps: RecallDeps,
 ): Promise<RecallResponse> {
   const chat = chatId ? chats().doc(chatId) : chats().doc();
+  let history = NO_HISTORY;
   if (chatId) {
-    if (!(await chat.get()).exists) throw new HttpsError('not-found', 'That chat no longer exists');
+    // The chat so far is read before the new question is saved (follow-ups, M8).
+    const [snap, past] = await Promise.all([chat.get(), loadHistory(chat)]);
+    if (!snap.exists) throw new HttpsError('not-found', 'That chat no longer exists');
+    history = past;
     await chat.update({ updatedAt: FieldValue.serverTimestamp() });
   } else {
     await chat.create({
@@ -48,14 +53,15 @@ export async function recall(
     text: question,
     createdAt: FieldValue.serverTimestamp(),
   };
-  await chat.collection('messages').add(userMessage);
+  const asked = await chat.collection('messages').add(userMessage);
   await deps.send({ chatId: chat.id });
 
   let answer: Omit<Message, 'createdAt'>;
   try {
-    const candidates = await loadCandidates(await retrieve(deps.gemini, question));
+    const candidates = await loadCandidates(await retrieve(deps.gemini, question, history));
     const splitter = new SourcesSplitter();
-    for await (const piece of deps.gemini.streamText(recallRequest(question, candidates))) {
+    const request = recallRequest(question, candidates, history.messages);
+    for await (const piece of deps.gemini.streamText(request)) {
       const show = splitter.push(piece);
       if (show) await deps.send({ text: show });
     }
@@ -87,7 +93,7 @@ export async function recall(
 
   const ref = chat.collection('messages').doc();
   const batch = db.batch();
-  batch.set(ref, { ...answer, createdAt: FieldValue.serverTimestamp() });
+  batch.set(ref, { ...answer, replyTo: asked.id, createdAt: FieldValue.serverTimestamp() });
   batch.update(chat, { updatedAt: FieldValue.serverTimestamp() });
   await batch.commit();
   return {

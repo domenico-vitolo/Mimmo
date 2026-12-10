@@ -1,12 +1,14 @@
 /**
  * Live recall smoke test (M7, plan §3.3): the real answer prompt and Gemini stream on
  * hand-made candidates, without Firestore — one streamed generation per case, plus
- * one query embedding to confirm the query format is accepted.
+ * one query embedding to confirm the query format is accepted. M8 adds follow-ups
+ * (earlier messages as turns) and their expected sources.
  * Run: node functions/scripts/run-smoke.mjs recall [case name part]  (needs GEMINI_API_KEY)
  */
 import { config } from '@mimmo/shared/config';
 import { realGemini } from '../src/lib/gemini';
 import type { Candidate } from '../src/recall/candidates';
+import type { PastMessage } from '../src/recall/history';
 import { recallRequest } from '../src/recall/prompt';
 import { queryEmbeddingText } from '../src/recall/retrieve';
 import { SourcesSplitter, parseSources } from '../src/recall/sourcesSplitter';
@@ -100,11 +102,44 @@ const english: Candidate[] = [
   reels[2]!,
 ];
 
-const cases = [
+const answered = (q: string, text: string, sourceItemIds: string[]): PastMessage[] => [
+  { role: 'user', text: q },
+  { role: 'assistant', text, match: 'direct', sourceItemIds, closestItemIds: [] },
+];
+
+const cases: {
+  name: string;
+  q: string;
+  cands: Candidate[];
+  history?: PastMessage[];
+  expect?: string[];
+}[] = [
   { name: 'pastry', q: 'Recall me if I have some good pastry shops saved', cands: reels },
   { name: 'god', q: 'Recall my thoughts about god', cands: notes },
   { name: 'italian', q: 'Cosa ho salvato sul sonno e la luce del mattino?', cands: english },
   { name: 'none', q: 'Do I have any lasagna recipes?', cands: reels },
+  {
+    name: 'naples',
+    q: 'only the ones in Naples',
+    cands: reels,
+    history: answered(
+      'Recall me if I have some good pastry shops saved',
+      'You saved three pastry shops:\n- **Café Demel** (Vienna)\n- **Konditorei Oberlaa** (Vienna)\n- **Pasticceria Mary** (Naples)',
+      ['reelVienna', 'reelNaples'],
+    ),
+    expect: ['reelNaples'],
+  },
+  {
+    name: 'second',
+    q: 'show me the second note in full',
+    cands: notes,
+    history: answered(
+      'Recall my thoughts about god',
+      'You wrote two notes about God: one on doubt being part of faith, one on finding God in small gestures.',
+      ['n1', 'n2'],
+    ),
+    expect: ['n2'],
+  },
 ];
 
 const key = process.env.GEMINI_API_KEY;
@@ -122,7 +157,7 @@ for (const c of cases.filter((x) => !only || x.name.includes(only))) {
   const splitter = new SourcesSplitter();
   let shown = '';
   let first = 0;
-  for await (const piece of gemini.streamText(recallRequest(c.q, c.cands))) {
+  for await (const piece of gemini.streamText(recallRequest(c.q, c.cands, c.history))) {
     first ||= Date.now() - t0;
     shown += splitter.push(piece);
   }
@@ -133,4 +168,7 @@ for (const c of cases.filter((x) => !only || x.name.includes(only))) {
   console.log(`\n=== ${c.name}: ${c.q}  (first text ${first} ms, total ${Date.now() - t0} ms)`);
   console.log(shown.trim());
   console.log('→', JSON.stringify(parsed), shown.includes('<<<') ? '!! delimiter leaked' : '');
+  if (c.expect && JSON.stringify(parsed.sources) !== JSON.stringify(c.expect)) {
+    console.log(`!! expected sources ${JSON.stringify(c.expect)}`);
+  }
 }

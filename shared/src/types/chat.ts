@@ -17,6 +17,11 @@ export interface Message<T = unknown> {
   /** Assistant only: every source, in order (the app shows 10 + "Show more", D7). */
   sourceItemIds?: string[];
   closestItemIds?: string[];
+  /**
+   * Assistant only: id of the user message it answers (M8). Pairs questions and
+   * answers even when two calls overlap in one chat; older messages lack it.
+   */
+  replyTo?: string;
   /** Assistant only: the answer couldn't be made (AI limit, error); `text` says why. */
   failed?: boolean;
   createdAt: T;

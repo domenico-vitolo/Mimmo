@@ -83,19 +83,31 @@ async function byTopic(text: string, now: number): Promise<string[]> {
     .map((e) => e.id);
 }
 
+/** What a follow-up adds to retrieval (TDD §9.1 steps 1 and 5). */
+export interface FollowUp {
+  previousQuestion?: string;
+  previousSources: string[];
+}
+
 /**
- * Retrieval (TDD §9.1 steps 1–4, 6): the three routes run together, then reciprocal
- * rank fusion picks the candidates. M8 adds the previous question and sources.
+ * Retrieval (TDD §9.1): the retrieval text is the question, plus the previous
+ * question on a follow-up (the new one first, so its words win the 30-term cap);
+ * the three routes run together, reciprocal rank fusion picks the top candidates,
+ * and the previous answer's sources are always added after them, so "show me the
+ * second note in full" can be answered.
  */
 export async function retrieve(
   gemini: Gemini,
   question: string,
+  followUp: FollowUp = { previousSources: [] },
   now = Date.now(),
 ): Promise<string[]> {
+  const text = followUp.previousQuestion ? `${question}\n${followUp.previousQuestion}` : question;
   const [meaning, words, topic] = await Promise.all([
-    byMeaning(gemini, question),
-    byWords(question),
-    byTopic(question, now),
+    byMeaning(gemini, text),
+    byWords(text),
+    byTopic(text, now),
   ]);
-  return fuseRanks([meaning, words, topic], config.rrfK, config.recallCandidates);
+  const fused = fuseRanks([meaning, words, topic], config.rrfK, config.recallCandidates);
+  return [...new Set([...fused, ...followUp.previousSources])];
 }

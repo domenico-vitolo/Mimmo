@@ -248,4 +248,64 @@ describe('recall: an existing chat', () => {
       'assistant',
     ]);
   });
+
+  it('a follow-up: previous question in retrieval, previous sources always candidates, history in the prompt', async () => {
+    const g1 = fakeGemini();
+    g1.streamScript.push(
+      'You wrote about doubt.\n<<<SOURCES>>>\n{"match":"direct","sources":["S1"],"closest":[]}',
+    );
+    const first = await ask('my thoughts about god', g1);
+    expect(first.res.sourceItemIds).toEqual(['note1']);
+
+    // With note1 gone from the search index, only the previous sources can bring it back.
+    await admin.db.doc('itemIndex/note1').delete();
+    const g2 = fakeGemini();
+    g2.streamScript.push(
+      'This one.\n<<<SOURCES>>>\n{"match":"direct","sources":["S1"],"closest":[]}',
+    );
+    await ask('show me the second note in full', g2, first.res.chatId);
+    expect(g2.embedCalls[0]).toBe(
+      'task: search result | query: show me the second note in full\nmy thoughts about god',
+    );
+    const { turns } = g2.streamCalls[0]!;
+    expect(turns.map((t) => t.role)).toEqual(['user', 'model', 'user']);
+    expect(turns[0]!.text).toBe('my thoughts about god');
+    expect(turns[1]!.text).toMatch(
+      /^You wrote about doubt\.\n<<<SOURCES>>>\n\{"match":"direct","sources":\["S\d+"\]/,
+    );
+    expect(turns[2]!.text).toContain('Doubt is part of faith.');
+    // each answer records the question it answers
+    const saved = await messages(first.res.chatId);
+    expect(saved[1]!.replyTo).toBe(saved[0]!.id);
+    expect(saved[3]!.replyTo).toBe(saved[2]!.id);
+  });
+
+  it('a failed answer is left out of the next prompt', async () => {
+    const g1 = fakeGemini();
+    g1.streamScript.push('quota');
+    const first = await ask('pastry', g1);
+    const g2 = fakeGemini();
+    await ask('pastry again', g2, first.res.chatId);
+    expect(g2.streamCalls[0]!.turns).toHaveLength(1);
+  });
+
+  it('match = none is saved with the closest items, which a follow-up keeps as candidates', async () => {
+    const g1 = fakeGemini();
+    g1.streamScript.push(
+      'Nothing saved on this.\n<<<SOURCES>>>\n{"match":"none","sources":[],"closest":["S1"]}',
+    );
+    const first = await ask('pastry in Naples', g1);
+    expect(first.res).toMatchObject({ match: 'none', sourceItemIds: [] });
+    const closest = first.res.closestItemIds;
+    expect(closest).toHaveLength(1);
+    const saved = (await messages(first.res.chatId))[1]!;
+    expect(saved).toMatchObject({ match: 'none', closestItemIds: closest });
+
+    const g2 = fakeGemini();
+    await ask('xyzzy', g2, first.res.chatId);
+    expect(g2.streamCalls[0]!.turns[1]!.text).toContain('"match":"none"');
+    const prompt = g2.streamCalls[0]!.turns.at(-1)!.text;
+    const title = closest[0] === 'reel1' ? 'Konditoreien in Vienna' : 'Doubt and faith';
+    expect(prompt).toContain(`Title: ${title}`);
+  });
 });

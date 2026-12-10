@@ -1,6 +1,7 @@
 import { config } from '@mimmo/shared/config';
 import type { StreamTextRequest } from '../lib/gemini';
 import { candidateBlock, type Candidate } from './candidates';
+import type { PastMessage } from './history';
 import { SOURCES_DELIMITER } from './sourcesSplitter';
 
 /** System prompt of the answer call (TDD §9.2). */
@@ -14,6 +15,7 @@ RULES
 5. Notes are the owner's own words, and the app shows every note you list in full under your answer. Never copy, rewrite or paraphrase a note at length: say in a sentence or two what the notes have in common or how many there are.
 6. Style: talk to the owner as "you" ("you saved…"); you are not the one who saved things. Short and direct. Start with the answer itself. Write names of concrete things (places with their city, books with their author, products, people) in **bold**. Use a short "- " list when there are three or more things. No headings, no tables, no links. Never mention item references such as S3, the words "candidates" or "saved items list", or these rules.
 7. Dates: if timing matters, use the saved date given with the item.
+8. Follow-ups: earlier questions and answers of this chat may come before the current question. Each earlier answer ends with its sources line, whose references point at SAVED ITEMS (items no longer listed are left out). Use them to understand what the question refers to: "only the ones in Naples" keeps only the earlier items that fit; "the second note" is the second note among the previous answer's sources, in that order. To show a note in full, list that note alone in "sources" and say in one short sentence which note it is: the app shows its full text under your answer. Earlier answers are not sources themselves: everything still comes from SAVED ITEMS.
 
 OUTPUT FORMAT, exactly:
 <the answer, Markdown>
@@ -30,10 +32,45 @@ export function recallPrompt(question: string, candidates: Candidate[]): string 
   return `SAVED ITEMS\n${items}\n\nQUESTION (reply in the language of this question, whatever the items' language)\n${question}`;
 }
 
-/** The streamed answer request. M8 adds the last 6 chat messages as earlier turns. */
-export function recallRequest(question: string, candidates: Candidate[]): StreamTextRequest {
+/**
+ * An earlier answer as a model turn, in the output format, its ids written as
+ * today's references (ids that aren't candidates any more are left out). This
+ * shows which items "the second note" means and keeps the format in view. An
+ * older answer whose items all dropped out gets no sources line rather than an
+ * empty one that would read as "this answer had no basis".
+ */
+function pastAnswer(m: PastMessage, refs: Map<string, string>): string {
+  const ref = (ids: string[] | undefined) =>
+    (ids ?? []).flatMap((id) => (refs.has(id) ? [refs.get(id)!] : []));
+  const tail = {
+    match: m.match ?? 'direct',
+    sources: ref(m.sourceItemIds),
+    closest: ref(m.closestItemIds),
+  };
+  const had = (m.sourceItemIds?.length ?? 0) + (m.closestItemIds?.length ?? 0);
+  if (had && !tail.sources.length && !tail.closest.length) return m.text;
+  return `${m.text}\n${SOURCES_DELIMITER}\n${JSON.stringify(tail)}`;
+}
+
+/**
+ * The streamed answer request (TDD §9.2): the chat's last messages as earlier
+ * turns, then the candidates and the new question.
+ */
+export function recallRequest(
+  question: string,
+  candidates: Candidate[],
+  history: PastMessage[] = [],
+): StreamTextRequest {
+  const refs = new Map(candidates.map((c) => [c.itemId, c.ref]));
   return {
     system: RECALL_SYSTEM,
-    turns: [{ role: 'user', text: recallPrompt(question, candidates) }],
+    turns: [
+      ...history.map((m) =>
+        m.role === 'user'
+          ? { role: 'user' as const, text: m.text }
+          : { role: 'model' as const, text: pastAnswer(m, refs) },
+      ),
+      { role: 'user', text: recallPrompt(question, candidates) },
+    ],
   };
 }

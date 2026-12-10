@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import type { Item } from '../../lib/items';
 import type { SourceEntry } from './useSources';
@@ -9,7 +9,9 @@ vi.mock('./useSources', () => ({ useSources: () => entries }));
 vi.mock('../../lib/firebase', () => ({ db: {}, functions: {}, storage: {} }));
 vi.mock('../../lib/thumbUrl', () => ({ useThumbUrl: () => undefined, forgetThumb: () => {} }));
 
-const { Sources } = await import('./Sources');
+const { ClosestSources, Sources } = await import('./Sources');
+
+afterEach(cleanup);
 
 const item = (id: string, over: Partial<Item>): Item =>
   ({
@@ -56,6 +58,37 @@ describe('Sources', () => {
     // the group of the first source comes first
     const labels = [...container.querySelectorAll('h3')].map((h) => h.textContent);
     expect(labels).toEqual(['Sources', 'Your notes (verbatim)']);
+    // a deleted item stays in its place, not a link (D14)
+    const cards = [...container.querySelectorAll('[aria-label="Sources"] .source-card-title')];
+    expect(cards.map((c) => c.textContent)).toEqual(['Konditoreien', 'Deleted item']);
+    expect(screen.getByText('Deleted item').closest('a')).toBeNull();
+  });
+
+  it('a source that couldn’t be read is not called deleted', () => {
+    entries.clear();
+    entries.set('x', 'error');
+    show(['x']);
+    expect(screen.getByText('Couldn’t load this source')).toBeTruthy();
+    expect(screen.queryByText('Deleted item')).toBeNull();
+  });
+
+  it('no match: "Closest things you have", captioned, every item a compact card', () => {
+    entries.clear();
+    entries.set('n1', {
+      item: item('n1', { type: 'note', title: 'Faith note' }),
+      content: { noteText: 'Full note text' },
+    });
+    entries.set('gone', 'missing');
+    const { container } = render(
+      <MemoryRouter>
+        <ClosestSources ids={['n1', 'gone']} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('region', { name: 'Closest things you have' })).toBeTruthy();
+    expect(screen.getByText('Not a direct match')).toBeTruthy();
+    expect(screen.getByText('Faith note').closest('a')?.getAttribute('href')).toBe('/item/n1');
+    expect(container.querySelector('blockquote')).toBeNull();
+    expect(screen.getByText('Deleted item')).toBeTruthy();
   });
 
   it('shows 10, then "Show more"', () => {

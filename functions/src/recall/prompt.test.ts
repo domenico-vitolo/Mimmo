@@ -63,5 +63,42 @@ describe('recall prompt', () => {
     expect(RECALL_SYSTEM).toContain('never invent');
     expect(RECALL_SYSTEM).toContain('<<<SOURCES>>>');
     expect(recallRequest('q', []).turns).toHaveLength(1);
+    expect(RECALL_SYSTEM).toContain('the second note');
+  });
+
+  it('follow-ups: earlier messages come first, answers in the output format with today’s refs', () => {
+    const { turns } = recallRequest(
+      'show me the second note in full',
+      [note, reel],
+      [
+        { role: 'user', text: 'thoughts on god' },
+        {
+          role: 'assistant',
+          text: 'You wrote two notes.',
+          match: 'direct',
+          sourceItemIds: ['gone', 'r1', 'n1'],
+          closestItemIds: [],
+        },
+      ],
+    );
+    expect(turns.map((t) => t.role)).toEqual(['user', 'model', 'user']);
+    expect(turns[0]!.text).toBe('thoughts on god');
+    expect(turns[1]!.text).toBe(
+      'You wrote two notes.\n<<<SOURCES>>>\n{"match":"direct","sources":["S2","S1"],"closest":[]}',
+    );
+    expect(turns[2]!.text).toMatch(/^SAVED ITEMS\n\[S1\]/);
+    expect(turns[2]!.text).toMatch(/show me the second note in full$/);
+  });
+
+  it('an older answer whose items all dropped out gets no empty sources line', () => {
+    const { turns } = recallRequest(
+      'q',
+      [note],
+      [
+        { role: 'user', text: 'old' },
+        { role: 'assistant', text: 'Old answer.', match: 'direct', sourceItemIds: ['gone'] },
+      ],
+    );
+    expect(turns[1]!.text).toBe('Old answer.');
   });
 });
