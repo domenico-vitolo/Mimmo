@@ -176,3 +176,16 @@ Each milestone appends ≤ 15 lines: what was built, deviations from the TDD, go
 - To check after a run: `tidyLog` (status, applied/rejected with reasons, counts) via the Firebase MCP / Console.
 - Known: a processItem run that started before a tidy may re-create a merged/renamed topic name (fixed next week).
   Advisor plan by the session (Opus); review by an Opus subagent (fixed: cross-parent merges, place names, one-item subtopics).
+
+## M10 — Acceptance & hand-over, light (2026-12-13) — owner check AT-8 passed; Version 1 done
+
+- Owner decision: **light M10**. The automated live suite (`tests/acceptance/`, testTag, ~60 Gemini calls) was skipped:
+  AT-1…AT-7b were already passed by hand in M3–M8, and the suite would need a service-account key on this PC (no
+  ADC/gcloud here; a script can't get an owner ID token for `recall`). Build it later if the model or recall changes a lot.
+- Built: `docs/USING_MIMMO.md` (plain-language guide); `.gitattributes` (`eol=lf`): `core.autocrlf=true` had rewritten
+  34 files as CRLF and `format:check` failed although git content was unchanged.
+- Checked: first Sunday tidy ran 13 Dec 03:00 → `applied`, 2 empty topics deleted, 1 cross-parent merge rejected (as designed).
+  Usage: 23 items (all ready), ~6 MB files — far inside free tiers. MASTER §5 on every screen at 375/768/1024/1440 (local
+  emulator, scripted audit: no horizontal overflow, no target < 44 px, focus ring, reduced motion): nothing to fix.
+- No deploy (no app change). Gotcha: the browser pane isn't signed in to the live app (owner-only Google sign-in), so
+  visual checks run on the emulator app.

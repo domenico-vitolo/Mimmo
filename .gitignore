@@ -26,3 +26,6 @@ functions/lib/
 web/dev-dist/
 coverage/
 *-debug.log
+
+# Owner-only guide, kept on this PC, not on GitHub
+docs/USING_MIMMO.md

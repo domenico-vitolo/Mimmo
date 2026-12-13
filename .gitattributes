@@ -1,0 +1,5 @@
+# Keep LF on disk too (Prettier checks LF; core.autocrlf=true would write CRLF).
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jpg binary
