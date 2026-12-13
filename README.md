@@ -75,7 +75,7 @@ Mimmo is a personal project for a single owner and is under active development.
 | M7 - Recall: the answer            | Done   |
 | M8 - Recall: follow-ups & honesty  | Done   |
 | M9 - Weekly topic tidy-up          | Done   |
-| M10 - Acceptance & hand-over       | To Do  |
+| M10 - Acceptance & hand-over       | DOne   |
 
 
 ## License
